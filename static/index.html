@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEE Institute &amp; Branch Recommender</title>
+<style>
+  :root{
+    --bg:#0f1226; --card:#191d3a; --card2:#20254a; --line:#2c3160;
+    --txt:#e8eaf6; --muted:#9aa0c7; --accent:#6c7bff; --accent2:#00d3a7;
+    --high:#16a34a; --good:#2563eb; --moderate:#d97706; --reach:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:linear-gradient(160deg,#0c0f22,#141838);color:var(--txt);min-height:100vh}
+  header{padding:28px 20px 8px;text-align:center}
+  header h1{margin:0;font-size:1.7rem;letter-spacing:.3px}
+  header p{margin:6px 0 0;color:var(--muted);font-size:.92rem}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px 18px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px;margin-bottom:18px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  form .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+  input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card2);color:var(--txt);font-size:.95rem;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  .hint{font-size:.72rem;color:var(--muted);margin-top:4px}
+  .interests{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+  .chip{padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card2);cursor:pointer;font-size:.85rem;user-select:none;transition:.15s}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .actions{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  button.go{background:linear-gradient(90deg,var(--accent),#8a5cff);color:#fff;border:none;
+    padding:12px 26px;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer}
+  button.go:disabled{opacity:.5;cursor:not-allowed}
+  .stats{font-size:.78rem;color:var(--muted)}
+  .summary{background:var(--card2);border-left:3px solid var(--accent2);padding:12px 16px;
+    border-radius:8px;margin-bottom:16px;font-size:.92rem;line-height:1.5}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filters .chip{font-size:.78rem;padding:6px 11px}
+  .rec{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:14px 16px;
+    margin-bottom:11px;display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:start}
+  .rec h3{margin:0 0 3px;font-size:1.02rem}
+  .rec .branch{color:var(--txt)} .rec .inst{color:var(--muted);font-size:.85rem}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .tag{font-size:.7rem;padding:3px 8px;border-radius:6px;background:#2a2f59;color:#c7cdf5}
+  .tag.type{background:#34306b} .tag.quota{background:#1f3a5c}
+  .guide{grid-column:1/-1;font-size:.83rem;color:#b9bfe6;margin-top:6px;
+    border-top:1px dashed var(--line);padding-top:8px}
+  .right{text-align:right;min-width:140px}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:700;color:#fff}
+  .ranks{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .ranks b{color:var(--txt)}
+  .High{background:var(--high)} .Good{background:var(--good)}
+  .Moderate{background:var(--moderate)} .Reach{background:var(--reach)}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .loading{display:none;color:var(--muted);font-size:.9rem}
+  footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px}
+  a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 JEE Institute &amp; Branch Recommender</h1>
+  <p>Personalised IIT / NIT / IIIT / GFTI suggestions from the official JEE&nbsp;2025 cutoffs</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <form id="form">
+      <div class="grid">
+        <div>
+          <label>JEE Advanced Rank (CRL)</label>
+          <input type="number" id="advanced_rank" min="1" placeholder="e.g. 3500" />
+          <div class="hint">For IIT options. Leave blank if not qualified.</div>
+        </div>
+        <div>
+          <label>JEE Mains Rank (CRL)</label>
+          <input type="number" id="mains_rank" min="1" placeholder="e.g. 12000" />
+          <div class="hint">For NIT / IIIT / GFTI options.</div>
+        </div>
+        <div>
+          <label>Gender</label>
+          <select id="gender"></select>
+        </div>
+        <div>
+          <label>Home State</label>
+          <select id="home_state"><option value="">— Select —</option></select>
+          <div class="hint">Used for NIT/GFTI Home-State quota.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <label>Your interests / future plans (pick any)</label>
+        <div class="interests" id="interests"></div>
+      </div>
+
+      <div class="actions">
+        <button class="go" type="submit" id="submit">Get Recommendations</button>
+        <span class="loading" id="loading">Crunching cutoffs…</span>
+        <span class="stats" id="stats"></span>
+      </div>
+    </form>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<footer>
+  Open-source · FastAPI · Data: JEE 2025 Cutoffs (OPEN/general category).
+  Cutoffs vary year to year — treat as guidance, verify on
+  <a href="https://josaa.nic.in" target="_blank" rel="noopener">JoSAA</a>.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+let META = null, LAST = [], FILTER = "all";
+
+async function init(){
+  META = await (await fetch("/api/meta")).json();
+  const g = $("#gender");
+  META.genders.forEach(x => g.add(new Option(x, x)));
+  const hs = $("#home_state");
+  META.states.forEach(x => hs.add(new Option(x, x)));
+  const box = $("#interests");
+  META.interests.forEach(i => {
+    const d = document.createElement("div");
+    d.className = "chip"; d.textContent = i.label; d.dataset.key = i.key;
+    d.onclick = () => d.classList.toggle("on");
+    box.appendChild(d);
+  });
+  const s = META.stats;
+  $("#stats").textContent =
+    `${s.total_rows} seats · ${s.institutes} institutes (` +
+    Object.entries(s.by_type).map(([k,v])=>`${v} ${k}`).join(", ") + ")";
+}
+
+function chosenInterests(){
+  return [...document.querySelectorAll("#interests .chip.on")].map(c => c.dataset.key);
+}
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = {
+    advanced_rank: $("#advanced_rank").value ? +$("#advanced_rank").value : null,
+    mains_rank: $("#mains_rank").value ? +$("#mains_rank").value : null,
+    gender: $("#gender").value,
+    home_state: $("#home_state").value || null,
+    interests: chosenInterests(),
+    limit: 80,
+  };
+  if(!body.advanced_rank && !body.mains_rank){
+    alert("Please enter at least one rank (Advanced or Mains)."); return;
+  }
+  $("#submit").disabled = true; $("#loading").style.display = "inline";
+  try{
+    const r = await fetch("/api/recommend", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)
+    });
+    if(!r.ok){ const err = await r.json(); throw new Error(JSON.stringify(err.detail||err)); }
+    const data = await r.json();
+    LAST = data.recommendations; FILTER = "all";
+    render(data);
+  }catch(err){
+    $("#results").innerHTML = `<div class="card empty">⚠️ ${err.message}</div>`;
+  }finally{
+    $("#submit").disabled = false; $("#loading").style.display = "none";
+  }
+});
+
+function render(data){
+  if(!data.recommendations.length){
+    $("#results").innerHTML = `<div class="card empty">${data.summary}</div>`; return;
+  }
+  const counts = {High:0,Good:0,Moderate:0,Reach:0};
+  data.recommendations.forEach(r => counts[r.admit_chance]++);
+  const f = ["all","High","Good","Moderate","Reach"].map(k =>
+    `<div class="chip ${FILTER===k?'on':''}" data-f="${k}">${k==='all'?'All':k}`+
+    `${k!=='all'?` (${counts[k]||0})`:''}</div>`).join("");
+  $("#results").innerHTML =
+    `<div class="card"><div class="summary">📊 ${data.summary}</div>
+       <div class="filters">${f}</div>
+       <div id="list"></div></div>`;
+  document.querySelectorAll(".filters .chip").forEach(c =>
+    c.onclick = () => { FILTER = c.dataset.f; renderList(); });
+  renderList();
+}
+
+function renderList(){
+  const list = $("#list");
+  const rows = LAST.filter(r => FILTER==="all" || r.admit_chance===FILTER);
+  if(!rows.length){ list.innerHTML = `<div class="empty">No options in this band.</div>`; return; }
+  list.innerHTML = rows.map(r => {
+    const im = (r.interest_match||[]).map(t=>`<span class="tag">★ ${t}</span>`).join("");
+    return `<div class="rec">
+      <div>
+        <h3 class="branch">${r.branch}</h3>
+        <div class="inst">${r.institute}</div>
+        <div class="tags">
+          <span class="tag type">${r.institute_type}</span>
+          <span class="tag">via JEE ${r.exam}</span>
+          <span class="tag quota">${r.quota} quota</span>
+          ${r.degree?`<span class="tag">${r.degree}</span>`:""}
+          ${im}
+        </div>
+      </div>
+      <div class="right">
+        <span class="pill ${r.admit_chance}">${r.admit_chance} chance</span>
+        <div class="ranks">Cutoff <b>${r.opening_rank}–${r.closing_rank}</b><br>
+          Your rank: <b>${r.your_rank}</b></div>
+      </div>
+      <div class="guide">💡 ${r.guidance}</div>
+    </div>`;
+  }).join("");
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+services:
+  jee-recommender:
+    build: .
+    image: jee-recommender:1.0.0
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
