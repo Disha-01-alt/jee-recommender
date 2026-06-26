@@ -1,0 +1,11 @@
+.venv/
+venv/
+tests/
+.pytest_cache/
+__pycache__/
+*.pyc
+scripts/
+docker-compose.yml
+Dockerfile
+run.sh
+SUBMISSION.md
